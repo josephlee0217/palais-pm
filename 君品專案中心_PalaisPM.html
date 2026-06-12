@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>君品專案中心 PalaisPM</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1B2330; --ink2:#232D3D; --gold:#C9A152; --gold-soft:#F3E9D4;
+  --paper:#FAFAF7; --card:#FFFFFF; --line:#E7E3DA; --text:#2A2C30; --muted:#8B909A;
+  --blue:#3B6FD4; --green:#3C9A6E; --red:#C8554A; --amber:#D99A2B; --slate:#94A3B8;
+  --r:10px; --shadow:0 1px 3px rgba(27,35,48,.08),0 4px 14px rgba(27,35,48,.06);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Noto Sans TC',system-ui,sans-serif;background:var(--paper);color:var(--text);height:100vh;display:flex;overflow:hidden;font-size:14px}
+button{font-family:inherit;cursor:pointer;border:none;background:none;font-size:13px}
+input,select,textarea{font-family:inherit;font-size:13px;border:1px solid var(--line);border-radius:6px;padding:7px 9px;background:#fff;color:var(--text);outline:none;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--gold)}
+::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:#D8D3C8;border-radius:4px}
+
+/* ===== Sidebar ===== */
+#sidebar{width:236px;min-width:236px;background:var(--ink);color:#E8E4DC;display:flex;flex-direction:column}
+.brand{padding:18px 18px 14px;border-bottom:1px solid rgba(255,255,255,.08)}
+.brand h1{font-family:'Noto Serif TC',serif;font-size:17px;color:#F2EBDD;letter-spacing:1px}
+.brand p{font-size:11px;color:#8E97A5;margin-top:3px;letter-spacing:2px}
+.brand h1 .dot{color:var(--gold)}
+.sec-label{font-size:11px;color:#76808F;letter-spacing:2px;padding:16px 18px 6px}
+#projList{flex:1;overflow-y:auto}
+.proj-item{display:flex;align-items:center;gap:8px;padding:9px 18px;cursor:pointer;color:#C9CFD8;border-left:3px solid transparent}
+.proj-item:hover{background:var(--ink2)}
+.proj-item.active{background:var(--ink2);border-left-color:var(--gold);color:#fff}
+.proj-item .pct{margin-left:auto;font-size:11px;color:#76808F}
+.proj-item.active .pct{color:var(--gold)}
+.side-btn{display:flex;align-items:center;gap:8px;width:calc(100% - 24px);margin:6px 12px;padding:8px 10px;border-radius:8px;color:#C9CFD8;font-size:13px}
+.side-btn:hover{background:var(--ink2);color:#fff}
+.side-btn.kb.active{background:var(--ink2);color:var(--gold)}
+.side-foot{padding:10px 12px 14px;border-top:1px solid rgba(255,255,255,.08);display:flex;gap:8px}
+.side-foot button{flex:1;padding:7px 0;border:1px solid rgba(255,255,255,.18);border-radius:7px;color:#C9CFD8;font-size:12px}
+.side-foot button:hover{border-color:var(--gold);color:var(--gold)}
+
+/* ===== Main ===== */
+#main{flex:1;display:flex;flex-direction:column;min-width:0}
+#topbar{background:var(--card);border-bottom:1px solid var(--line);padding:0 24px}
+.top-row{display:flex;align-items:center;gap:14px;padding:14px 0 4px}
+.top-row h2{font-family:'Noto Serif TC',serif;font-size:20px}
+.goal-line{font-size:12px;color:var(--muted);max-width:560px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.members{display:flex;margin-left:auto}
+.avatar{width:28px;height:28px;border-radius:50%;background:var(--gold-soft);color:#8A6D2F;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;border:2px solid #fff;margin-left:-6px}
+.top-actions{display:flex;gap:8px;margin-left:10px}
+.btn{padding:7px 14px;border-radius:7px;font-weight:500}
+.btn-gold{background:var(--gold);color:#fff}
+.btn-gold:hover{background:#B58E42}
+.btn-ghost{border:1px solid var(--line);color:var(--text);background:#fff}
+.btn-ghost:hover{border-color:var(--gold);color:#8A6D2F}
+#tabs{display:flex;gap:4px}
+.tab{padding:9px 14px;font-size:13px;color:var(--muted);border-bottom:2px solid transparent;font-weight:500}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--text);border-bottom-color:var(--gold)}
+#viewArea{flex:1;overflow:auto;padding:20px 24px}
+
+/* ===== List view ===== */
+.ms-group{margin-bottom:22px}
+.ms-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.ms-head .diamond{width:9px;height:9px;background:var(--gold);transform:rotate(45deg)}
+.ms-head h3{font-size:14px}
+.ms-head .ms-due{font-size:12px;color:var(--muted)}
+.ms-head .ms-bar{flex:1;max-width:160px;height:5px;background:var(--line);border-radius:3px;overflow:hidden}
+.ms-head .ms-bar i{display:block;height:100%;background:var(--gold)}
+.ms-head .ms-pct{font-size:12px;color:var(--muted)}
+.t-row{display:grid;grid-template-columns:26px 1fr 110px 130px 64px 90px;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px 12px;margin-bottom:6px;cursor:pointer}
+.t-row:hover{box-shadow:var(--shadow)}
+.t-row.done .t-title{color:var(--muted);text-decoration:line-through}
+.chk{width:17px;height:17px;border-radius:50%;border:1.6px solid #C5C9CF;display:flex;align-items:center;justify-content:center;color:#fff;font-size:10px}
+.chk.on{background:var(--green);border-color:var(--green)}
+.t-title{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.t-sub{font-size:11px;color:var(--muted);margin-top:2px}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--text)}
+.chip .avatar{width:21px;height:21px;margin:0;border:none;font-size:10px}
+.dates{font-size:12px;color:var(--muted)}
+.dates.overdue{color:var(--red);font-weight:500}
+.pri{font-size:11px;padding:2px 8px;border-radius:10px;text-align:center}
+.pri.高{background:#F9E5E2;color:var(--red)}.pri.中{background:#FBF0DA;color:#9A6E1B}.pri.低{background:#EEF1F4;color:#5B6573}
+.status-tag{font-size:11px;padding:3px 9px;border-radius:10px;text-align:center}
+.s-todo{background:#EEF1F4;color:#5B6573}.s-doing{background:#E3ECFB;color:var(--blue)}.s-done{background:#E2F2EA;color:var(--green)}
+.add-inline{color:var(--muted);font-size:13px;padding:6px 12px}
+.add-inline:hover{color:#8A6D2F}
+
+/* ===== Board ===== */
+#board{display:flex;gap:16px;align-items:flex-start;min-height:100%}
+.col{background:#F1EFE9;border-radius:12px;padding:12px;width:300px;min-width:300px}
+.col-head{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-weight:700;font-size:13px}
+.col-head .cnt{font-size:12px;color:var(--muted);font-weight:400}
+.col-head .dot{width:8px;height:8px;border-radius:50%}
+.card{background:var(--card);border:1px solid var(--line);border-radius:9px;padding:11px 12px;margin-bottom:8px;cursor:grab;box-shadow:var(--shadow)}
+.card.dragging{opacity:.4}
+.card h4{font-size:13px;font-weight:500;margin-bottom:6px}
+.card .meta{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted)}
+.card .meta .avatar{width:20px;height:20px;margin:0;border:none;font-size:10px}
+.col.dragover{outline:2px dashed var(--gold);outline-offset:-2px}
+
+/* ===== Gantt ===== */
+#gantt{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:auto;position:relative}
+.g-grid{display:grid}
+.g-left{position:sticky;left:0;background:var(--card);border-right:1px solid var(--line);z-index:2;padding:0 12px;display:flex;align-items:center;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.g-row{height:38px;border-bottom:1px solid #F1EEE7;position:relative}
+.g-headcell{font-size:11px;color:var(--muted);border-left:1px solid #F1EEE7;display:flex;align-items:flex-end;padding:4px 4px;height:34px}
+.g-bar{position:absolute;top:8px;height:21px;border-radius:5px;font-size:11px;color:#fff;display:flex;align-items:center;padding:0 7px;overflow:hidden;white-space:nowrap;cursor:pointer}
+.g-ms{position:absolute;top:11px;width:12px;height:12px;background:var(--gold);transform:rotate(45deg);cursor:default}
+.g-today{position:absolute;top:0;bottom:0;width:2px;background:var(--red);z-index:1;opacity:.65}
+.g-week{position:absolute;top:0;bottom:0;border-left:1px solid #F1EEE7}
+.legend{display:flex;gap:16px;font-size:12px;color:var(--muted);margin:10px 2px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+
+/* ===== Blueprint ===== */
+#bp-wrap{display:flex;flex-direction:column;align-items:center}
+#bp-svg{max-width:1000px;width:100%}
+.bp-note{font-size:12px;color:var(--muted);margin-top:6px}
+
+/* ===== Knowledge base ===== */
+.kb-head{display:flex;gap:12px;align-items:center;margin-bottom:16px}
+.kb-head input{max-width:320px}
+.kb-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:12px;box-shadow:var(--shadow)}
+.kb-card h3{font-family:'Noto Serif TC',serif;font-size:16px;margin-bottom:4px}
+.kb-meta{font-size:12px;color:var(--muted);display:flex;gap:16px;margin-bottom:8px}
+.kb-lessons{background:var(--gold-soft);border-radius:8px;padding:10px 12px;font-size:13px;line-height:1.7;margin:8px 0}
+.kb-lessons b{color:#8A6D2F}
+.kb-actions{display:flex;gap:8px;margin-top:8px}
+
+/* ===== Modal ===== */
+.overlay{position:fixed;inset:0;background:rgba(27,35,48,.45);display:none;align-items:flex-start;justify-content:center;z-index:50;overflow:auto;padding:40px 16px}
+.overlay.show{display:flex}
+.modal{background:#fff;border-radius:14px;width:640px;max-width:100%;padding:22px 24px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.modal h3{font-family:'Noto Serif TC',serif;font-size:17px;margin-bottom:14px}
+.f-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
+.f-grid .full{grid-column:1/-1}
+.f-label{font-size:12px;color:var(--muted);margin-bottom:4px;display:block}
+.m-foot{display:flex;justify-content:space-between;margin-top:18px}
+.m-foot .right{display:flex;gap:8px}
+.btn-danger{color:var(--red)}
+.sub-item{display:flex;align-items:center;gap:8px;padding:5px 0;font-size:13px}
+.sub-item input[type=checkbox]{width:auto}
+.sub-item .del{color:var(--muted);margin-left:auto}
+.cmt{background:#F6F4EF;border-radius:8px;padding:8px 11px;margin-bottom:6px;font-size:13px}
+.cmt b{font-size:12px;color:#8A6D2F}.cmt span{font-size:11px;color:var(--muted);margin-left:8px}
+.ms-edit-row{display:grid;grid-template-columns:1fr 140px 30px;gap:8px;margin-bottom:6px;align-items:center}
+.empty{color:var(--muted);text-align:center;padding:60px 0;font-size:14px}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 20px;border-radius:8px;font-size:13px;opacity:0;transition:.3s;z-index:99;pointer-events:none}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+
+<aside id="sidebar">
+  <div class="brand"><h1>君品專案中心<span class="dot">．</span></h1><p>PALAIS PM · F&amp;B</p></div>
+  <div class="sec-label">進行中專案</div>
+  <div id="projList"></div>
+  <button class="side-btn" onclick="openProjModal()">＋ 新增專案</button>
+  <button class="side-btn kb" id="kbBtn" onclick="showKB()">📁 知識庫（已結案）</button>
+  <div class="side-foot">
+    <button onclick="exportData()">匯出備份</button>
+    <button onclick="document.getElementById('impFile').click()">匯入</button>
+    <input type="file" id="impFile" accept=".json" style="display:none" onchange="importData(this)">
+  </div>
+</aside>
+
+<main id="main">
+  <div id="topbar">
+    <div class="top-row">
+      <h2 id="pName"></h2>
+      <span class="goal-line" id="pGoal"></span>
+      <div class="members" id="pMembers"></div>
+      <div class="top-actions">
+        <button class="btn btn-ghost" onclick="openProjModal(curId)">專案設定</button>
+        <button class="btn btn-ghost" onclick="archivePrompt()">結案歸檔</button>
+        <button class="btn btn-gold" onclick="openTaskModal()">＋ 新增任務</button>
+      </div>
+    </div>
+    <div id="tabs">
+      <button class="tab" data-v="blueprint" onclick="setView('blueprint')">藍圖</button>
+      <button class="tab" data-v="list" onclick="setView('list')">清單</button>
+      <button class="tab" data-v="board" onclick="setView('board')">看板</button>
+      <button class="tab" data-v="gantt" onclick="setView('gantt')">時間軸</button>
+    </div>
+  </div>
+  <div id="viewArea"></div>
+</main>
+
+<!-- Task modal -->
+<div class="overlay" id="taskOv">
+  <div class="modal">
+    <h3 id="taskMTitle">新增任務</h3>
+    <div class="f-grid">
+      <div class="full"><label class="f-label">任務名稱 *</label><input id="tTitle"></div>
+      <div><label class="f-label">所屬里程碑</label><select id="tMs"></select></div>
+      <div><label class="f-label">負責人</label><select id="tAssignee"></select></div>
+      <div><label class="f-label">開始日</label><input type="date" id="tStart"></div>
+      <div><label class="f-label">截止日</label><input type="date" id="tDue"></div>
+      <div><label class="f-label">優先級</label><select id="tPri"><option>高</option><option selected>中</option><option>低</option></select></div>
+      <div><label class="f-label">狀態</label><select id="tStatus"><option value="todo">待辦</option><option value="doing">進行中</option><option value="done">完成</option></select></div>
+      <div class="full"><label class="f-label">說明</label><textarea id="tDesc" rows="2"></textarea></div>
+      <div class="full">
+        <label class="f-label">子任務（拆解細項）</label>
+        <div id="subList"></div>
+        <div style="display:flex;gap:8px;margin-top:4px"><input id="subInput" placeholder="輸入子任務後按 Enter" onkeydown="if(event.key==='Enter')addSub()"><button class="btn btn-ghost" onclick="addSub()">加入</button></div>
+      </div>
+      <div class="full" id="cmtBlock">
+        <label class="f-label">協作留言</label>
+        <div id="cmtList"></div>
+        <div style="display:flex;gap:8px;margin-top:4px">
+          <select id="cmtAuthor" style="width:120px"></select>
+          <input id="cmtInput" placeholder="留言給團隊…" onkeydown="if(event.key==='Enter')addCmt()">
+          <button class="btn btn-ghost" onclick="addCmt()">送出</button>
+        </div>
+      </div>
+    </div>
+    <div class="m-foot">
+      <button class="btn btn-danger" id="tDel" onclick="delTask()">刪除任務</button>
+      <div class="right">
+        <button class="btn btn-ghost" onclick="closeOv('taskOv')">取消</button>
+        <button class="btn btn-gold" onclick="saveTask()">儲存</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Project modal -->
+<div class="overlay" id="projOv">
+  <div class="modal">
+    <h3 id="projMTitle">新增專案</h3>
+    <div class="f-grid">
+      <div class="full"><label class="f-label">專案名稱 *</label><input id="pNameIn"></div>
+      <div class="full"><label class="f-label">專案目的／要達成什麼（藍圖核心）</label><textarea id="pGoalIn" rows="2" placeholder="例：中秋禮盒營收 NT$12M、預購率 60%"></textarea></div>
+      <div class="full"><label class="f-label">驗證指標 KPI</label><input id="pKpiIn" placeholder="例：營收、預購率、客訴 0 件"></div>
+      <div class="full"><label class="f-label">團隊成員（以、分隔）</label><input id="pMemIn" placeholder="昊恩、惠文、嚴嵐"></div>
+      <div class="full">
+        <label class="f-label">里程碑（每階段要完成的目標）</label>
+        <div id="msEdit"></div>
+        <button class="add-inline" onclick="addMsRow()">＋ 新增里程碑</button>
+      </div>
+    </div>
+    <div class="m-foot">
+      <button class="btn btn-danger" id="pDelBtn" style="display:none" onclick="delProject()">刪除專案</button>
+      <div class="right">
+        <button class="btn btn-ghost" onclick="closeOv('projOv')">取消</button>
+        <button class="btn btn-gold" onclick="saveProject()">儲存</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Archive modal -->
+<div class="overlay" id="arcOv">
+  <div class="modal" style="width:560px">
+    <h3>結案歸檔 · 知識萃取</h3>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:10px">歸檔前請記錄本案經驗，後續新專案可直接參考或複製為範本。</p>
+    <label class="f-label">經驗與檢討（做得好／可改進／下次注意）</label>
+    <textarea id="lessonsIn" rows="5" placeholder="例：預購系統提前 2 週上線效果佳；DM 印量可再降 20%…"></textarea>
+    <div class="m-foot"><span></span><div class="right">
+      <button class="btn btn-ghost" onclick="closeOv('arcOv')">取消</button>
+      <button class="btn btn-gold" onclick="confirmArchive()">確認結案</button>
+    </div></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------- storage ---------- */
+const store=(()=>{try{localStorage.setItem('__t','1');localStorage.removeItem('__t');return localStorage}catch(e){const m={};return{getItem:k=>m[k]??null,setItem:(k,v)=>m[k]=v}}})();
+const KEY='palais_pm_v1';
+const uid=()=>Math.random().toString(36).slice(2,9);
+const today=()=>new Date().toISOString().slice(0,10);
+const D=s=>new Date(s+'T00:00:00');
+const fmt=s=>s?`${D(s).getMonth()+1}/${D(s).getDate()}`:'';
+const dayDiff=(a,b)=>Math.round((D(b)-D(a))/86400000);
+
+/* ---------- seed ---------- */
+function seed(){
+  return {projects:[
+    {id:'p1',name:'2026 頤宮中秋禮盒',goal:'中秋禮盒營收 NT$12M、預購率 60%、企業客戶 +15%',kpi:'營收 / 預購率 / 企業訂單數',status:'active',createdAt:'2026-06-01',members:['昊恩','惠文','嚴嵐','主廚','行銷'],
+     milestones:[
+       {id:'m1',name:'品項與定價確認',due:'2026-06-30'},
+       {id:'m2',name:'預購系統與通路上線',due:'2026-07-31'},
+       {id:'m3',name:'行銷宣傳啟動',due:'2026-08-15'},
+       {id:'m4',name:'生產出貨與配送',due:'2026-09-20'}],
+     tasks:[
+       {id:uid(),title:'三款禮盒品項定案（經典／奢華／企業款）',msId:'m1',assignee:'主廚',start:'2026-06-08',due:'2026-06-18',pri:'高',status:'doing',desc:'',subs:[{id:uid(),t:'試吃會',done:true},{id:uid(),t:'成本試算',done:false}],cmts:[{a:'昊恩',t:'成本表已寄給主廚，請於週五前回覆',time:'6/10 14:20'}]},
+       {id:uid(),title:'禮盒定價與毛利分析',msId:'m1',assignee:'昊恩',start:'2026-06-15',due:'2026-06-26',pri:'高',status:'todo',desc:'比照去年毛利 ≥ 55%',subs:[],cmts:[]},
+       {id:uid(),title:'包裝設計與打樣',msId:'m1',assignee:'行銷',start:'2026-06-10',due:'2026-06-30',pri:'中',status:'doing',desc:'',subs:[],cmts:[]},
+       {id:uid(),title:'線上預購頁面建置',msId:'m2',assignee:'昊恩',start:'2026-07-01',due:'2026-07-20',pri:'高',status:'todo',desc:'',subs:[],cmts:[]},
+       {id:uid(),title:'企業大宗訂購窗口與報價單',msId:'m2',assignee:'惠文',start:'2026-07-05',due:'2026-07-25',pri:'中',status:'todo',desc:'',subs:[],cmts:[]},
+       {id:uid(),title:'通路鋪貨談判（百貨／電商）',msId:'m2',assignee:'惠文',start:'2026-07-10',due:'2026-07-31',pri:'中',status:'todo',desc:'',subs:[],cmts:[]},
+       {id:uid(),title:'社群素材拍攝與文案',msId:'m3',assignee:'行銷',start:'2026-07-25',due:'2026-08-10',pri:'中',status:'todo',desc:'',subs:[],cmts:[]},
+       {id:uid(),title:'VIP 客戶 EDM 與電訪',msId:'m3',assignee:'嚴嵐',start:'2026-08-01',due:'2026-08-15',pri:'中',status:'todo',desc:'',subs:[],cmts:[]},
+       {id:uid(),title:'產能排程與冷鏈物流確認',msId:'m4',assignee:'主廚',start:'2026-08-20',due:'2026-09-10',pri:'高',status:'todo',desc:'',subs:[],cmts:[]},
+       {id:uid(),title:'出貨追蹤與客訴處理機制',msId:'m4',assignee:'嚴嵐',start:'2026-09-01',due:'2026-09-20',pri:'低',status:'todo',desc:'',subs:[],cmts:[]}
+     ]},
+    {id:'p0',name:'2026 母親節活動（範例已結案）',goal:'頤宮母親節雙週營收 YoY +10%',kpi:'營收 YoY / 訂位率',status:'archived',createdAt:'2026-03-10',archivedAt:'2026-05-20',members:['昊恩','惠文'],
+     lessons:'1. 提前 6 週開放訂位，週末午餐 3 週內滿座，建議常態化。\n2. 套餐照片更新後社群互動 +35%，下檔活動沿用攝影團隊。\n3. DM 實體印量過多，剩餘 18%，下次減印 20% 改投數位。',
+     milestones:[{id:'a1',name:'菜單定案',due:'2026-03-31'},{id:'a2',name:'行銷上線',due:'2026-04-15'},{id:'a3',name:'活動執行',due:'2026-05-10'}],
+     tasks:[{id:uid(),title:'母親節套餐菜單設計',msId:'a1',assignee:'昊恩',start:'2026-03-10',due:'2026-03-28',pri:'高',status:'done',desc:'',subs:[],cmts:[]},
+            {id:uid(),title:'訂位系統設定與宣傳',msId:'a2',assignee:'惠文',start:'2026-04-01',due:'2026-04-15',pri:'中',status:'done',desc:'',subs:[],cmts:[]},
+            {id:uid(),title:'活動期間人力與動線',msId:'a3',assignee:'昊恩',start:'2026-04-20',due:'2026-05-10',pri:'高',status:'done',desc:'',subs:[],cmts:[]}]}
+  ]};
+}
+let S=JSON.parse(store.getItem(KEY)||'null')||seed();
+const save=()=>store.setItem(KEY,JSON.stringify(S));
+
+let curId=(S.projects.find(p=>p.status==='active')||{}).id||null;
+let curView='blueprint', kbMode=false, editTaskId=null;
+const P=()=>S.projects.find(p=>p.id===curId);
+const act=()=>S.projects.filter(p=>p.status==='active');
+const arc=()=>S.projects.filter(p=>p.status==='archived');
+
+/* ---------- helpers ---------- */
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200)}
+function esc(s){return (s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function av(n){return `<span class="avatar" title="${esc(n)}">${esc((n||'?').slice(0,2))}</span>`}
+function prog(tasks){const t=tasks.length;if(!t)return 0;return Math.round(tasks.filter(x=>x.status==='done').length/t*100)}
+function closeOv(id){document.getElementById(id).classList.remove('show')}
+const STATUS={todo:'待辦',doing:'進行中',done:'完成'};
+const SCOLOR={todo:'var(--slate)',doing:'var(--blue)',done:'var(--green)'};
+
+/* ---------- render shell ---------- */
+function renderSidebar(){
+  const el=document.getElementById('projList');
+  el.innerHTML=act().map(p=>`<div class="proj-item ${!kbMode&&p.id===curId?'active':''}" onclick="selectProject('${p.id}')">
+    <span style="width:8px;height:8px;border-radius:50%;background:var(--gold)"></span>
+    <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p.name)}</span>
+    <span class="pct">${prog(p.tasks)}%</span></div>`).join('')||'<div style="padding:10px 18px;color:#76808F;font-size:12px">尚無專案</div>';
+  document.getElementById('kbBtn').classList.toggle('active',kbMode);
+}
+function selectProject(id){curId=id;kbMode=false;renderAll()}
+function setView(v){curView=v;renderAll()}
+function showKB(){kbMode=true;renderAll()}
+
+function renderAll(){
+  renderSidebar();
+  const top=document.getElementById('topbar'),area=document.getElementById('viewArea');
+  if(kbMode){top.style.display='none';renderKB();return}
+  top.style.display='';
+  const p=P();
+  if(!p){area.innerHTML='<div class="empty">請先建立專案</div>';document.getElementById('pName').textContent='—';return}
+  document.getElementById('pName').textContent=p.name;
+  document.getElementById('pGoal').textContent='🎯 '+(p.goal||'');
+  document.getElementById('pMembers').innerHTML=p.members.map(av).join('');
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.v===curView));
+  ({blueprint:renderBlueprint,list:renderList,board:renderBoard,gantt:renderGantt})[curView]();
+}
+
+/* ---------- List ---------- */
+function renderList(){
+  const p=P(),area=document.getElementById('viewArea');
+  const groups=[...p.milestones.map(m=>({m,ts:p.tasks.filter(t=>t.msId===m.id)})),{m:null,ts:p.tasks.filter(t=>!p.milestones.some(m=>m.id===t.msId))}];
+  area.innerHTML=groups.filter(g=>g.m||g.ts.length).map(g=>{
+    const pc=prog(g.ts);
+    return `<div class="ms-group">
+      <div class="ms-head"><span class="diamond"></span><h3>${g.m?esc(g.m.name):'未分類'}</h3>
+      ${g.m?`<span class="ms-due">截止 ${fmt(g.m.due)}</span>`:''}
+      <div class="ms-bar"><i style="width:${pc}%"></i></div><span class="ms-pct">${pc}%（${g.ts.filter(t=>t.status==='done').length}/${g.ts.length}）</span></div>
+      ${g.ts.map(rowHtml).join('')}
+      <button class="add-inline" onclick="openTaskModal(null,'${g.m?g.m.id:''}')">＋ 新增任務</button>
+    </div>`}).join('');
+}
+function rowHtml(t){
+  const od=t.due&&t.status!=='done'&&t.due<today();
+  const subDone=t.subs.filter(s=>s.done).length;
+  return `<div class="t-row ${t.status==='done'?'done':''}" onclick="openTaskModal('${t.id}')">
+    <span class="chk ${t.status==='done'?'on':''}" onclick="event.stopPropagation();toggleDone('${t.id}')">${t.status==='done'?'✓':''}</span>
+    <div><div class="t-title">${esc(t.title)}</div>
+      <div class="t-sub">${t.subs.length?`☑ ${subDone}/${t.subs.length}　`:''}${t.cmts.length?`💬 ${t.cmts.length}`:''}</div></div>
+    <span class="chip">${av(t.assignee)}${esc(t.assignee||'未指派')}</span>
+    <span class="dates ${od?'overdue':''}">${fmt(t.start)}${t.start&&t.due?' – ':''}${fmt(t.due)}${od?' 逾期':''}</span>
+    <span class="pri ${t.pri}">${t.pri}</span>
+    <span class="status-tag s-${t.status}">${STATUS[t.status]}</span></div>`;
+}
+function toggleDone(id){const t=P().tasks.find(x=>x.id===id);t.status=t.status==='done'?'todo':'done';save();renderAll()}
+
+/* ---------- Board ---------- */
+function renderBoard(){
+  const p=P(),area=document.getElementById('viewArea');
+  const cols=[['todo','待辦','var(--slate)'],['doing','進行中','var(--blue)'],['done','完成','var(--green)']];
+  area.innerHTML=`<div id="board">${cols.map(([k,label,c])=>{
+    const ts=p.tasks.filter(t=>t.status===k);
+    return `<div class="col" data-s="${k}" ondragover="dragOver(event)" ondragleave="this.classList.remove('dragover')" ondrop="dropCard(event,'${k}')">
+      <div class="col-head"><span class="dot" style="background:${c}"></span>${label}<span class="cnt">${ts.length}</span></div>
+      ${ts.map(t=>`<div class="card" draggable="true" ondragstart="dragStart(event,'${t.id}')" ondragend="this.classList.remove('dragging')" onclick="openTaskModal('${t.id}')">
+        <h4>${esc(t.title)}</h4>
+        <div class="meta">${av(t.assignee)}<span>${esc(t.assignee||'未指派')}</span><span style="margin-left:auto" class="${t.due&&t.status!=='done'&&t.due<today()?'dates overdue':''}">${fmt(t.due)}</span><span class="pri ${t.pri}">${t.pri}</span></div>
+      </div>`).join('')}
+      <button class="add-inline" onclick="openTaskModal(null,null,'${k}')">＋ 新增</button>
+    </div>`}).join('')}</div>`;
+}
+let dragId=null;
+function dragStart(e,id){dragId=id;e.target.classList.add('dragging')}
+function dragOver(e){e.preventDefault();e.currentTarget.classList.add('dragover')}
+function dropCard(e,s){e.preventDefault();e.currentTarget.classList.remove('dragover');const t=P().tasks.find(x=>x.id===dragId);if(t){t.status=s;save();renderAll()}}
+
+/* ---------- Gantt ---------- */
+function renderGantt(){
+  const p=P(),area=document.getElementById('viewArea');
+  const ts=p.tasks.filter(t=>t.start&&t.due);
+  const all=[...ts.map(t=>t.start),...ts.map(t=>t.due),...p.milestones.map(m=>m.due),today()].filter(Boolean).sort();
+  if(!all.length){area.innerHTML='<div class="empty">任務尚未設定日期，無法產出時間軸</div>';return}
+  let min=D(all[0]),max=D(all[all.length-1]);
+  min.setDate(min.getDate()-min.getDay()+1-7); max.setDate(max.getDate()+10);
+  const minS=min.toISOString().slice(0,10);
+  const totalDays=Math.round((max-min)/86400000), dw=26, W=totalDays*dw, LW=230;
+  const x=d=>dayDiff(minS,d)*dw;
+  // week ticks
+  let ticks='';for(let i=0;i<totalDays;i+=7){const d=new Date(min);d.setDate(d.getDate()+i);ticks+=`<div class="g-week" style="left:${i*dw}px"></div>`}
+  let head='';for(let i=0;i<totalDays;i+=7){const d=new Date(min);d.setDate(d.getDate()+i);head+=`<div style="position:absolute;left:${i*dw+4}px;bottom:4px;font-size:11px;color:var(--muted)">${d.getMonth()+1}/${d.getDate()}</div>`}
+  const todayX=x(today());
+  const msRow=`<div style="display:flex"><div class="g-left g-row" style="width:${LW}px;font-weight:700">里程碑</div>
+    <div class="g-row" style="width:${W}px;position:relative">${ticks}
+    ${p.milestones.map(m=>`<span class="g-ms" style="left:${x(m.due)-6}px" title="${esc(m.name)} ${fmt(m.due)}"></span><span style="position:absolute;left:${x(m.due)+10}px;top:10px;font-size:11px;color:#8A6D2F;white-space:nowrap">${esc(m.name)}</span>`).join('')}
+    ${todayX>=0&&todayX<=W?`<div class="g-today" style="left:${todayX}px"></div>`:''}</div></div>`;
+  const rows=ts.map(t=>{
+    const l=x(t.start),w=Math.max((dayDiff(t.start,t.due)+1)*dw,dw);
+    const od=t.status!=='done'&&t.due<today();
+    return `<div style="display:flex"><div class="g-left g-row" style="width:${LW}px">${esc(t.title)}</div>
+      <div class="g-row" style="width:${W}px;position:relative">${ticks}
+      <div class="g-bar" style="left:${l}px;width:${w}px;background:${SCOLOR[t.status]};${od?'box-shadow:0 0 0 2px var(--red) inset;':''}" onclick="openTaskModal('${t.id}')" title="${esc(t.title)} ${fmt(t.start)}–${fmt(t.due)}">${esc(t.assignee||'')}</div>
+      ${todayX>=0&&todayX<=W?`<div class="g-today" style="left:${todayX}px"></div>`:''}</div></div>`}).join('');
+  area.innerHTML=`<div class="legend"><span><i style="background:var(--slate)"></i>待辦</span><span><i style="background:var(--blue)"></i>進行中</span><span><i style="background:var(--green)"></i>完成</span><span><i style="background:var(--gold);border-radius:0;transform:rotate(45deg)"></i> 里程碑</span><span><i style="background:var(--red);width:3px"></i>今天</span><span style="margin-left:auto">紅框＝逾期</span></div>
+  <div id="gantt"><div style="display:flex"><div class="g-left" style="width:${LW}px;height:34px"></div><div style="width:${W}px;position:relative;height:34px;border-bottom:1px solid var(--line)">${head}</div></div>${msRow}${rows}</div>`;
+  // auto scroll to today
+  const g=document.getElementById('gantt');g.scrollLeft=Math.max(0,todayX-260);
+}
+
+/* ---------- Blueprint ---------- */
+function renderBlueprint(){
+  const p=P(),area=document.getElementById('viewArea');
+  const ms=p.milestones, n=ms.length;
+  const W=1000,H=600,cx=W/2,cy=H/2;
+  let nodes='',links='';
+  ms.forEach((m,i)=>{
+    const ang=-Math.PI/2+i*(2*Math.PI/Math.max(n,1));
+    const nx=cx+Math.cos(ang)*330, ny=cy+Math.sin(ang)*195;
+    const ts=p.tasks.filter(t=>t.msId===m.id), pc=prog(ts);
+    const done=ts.filter(t=>t.status==='done').length;
+    const od=ts.some(t=>t.status!=='done'&&t.due&&t.due<today());
+    links+=`<path d="M ${cx} ${cy} Q ${(cx+nx)/2} ${(cy+ny)/2-30} ${nx} ${ny}" fill="none" stroke="#C9A152" stroke-width="1.5" opacity=".55"/>`;
+    nodes+=`<g transform="translate(${nx-100},${ny-44})" style="cursor:default">
+      <rect width="200" height="88" rx="12" fill="#fff" stroke="${od?'#C8554A':'#E7E3DA'}" stroke-width="${od?'2':'1.2'}"/>
+      <text x="14" y="26" font-size="13.5" font-weight="700" fill="#2A2C30">${esc(m.name.length>13?m.name.slice(0,13)+'…':m.name)}</text>
+      <text x="14" y="46" font-size="11" fill="#8B909A">截止 ${fmt(m.due)} ・ ${done}/${ts.length} 完成${od?'（含逾期）':''}</text>
+      <rect x="14" y="58" width="172" height="7" rx="3.5" fill="#EFEBE2"/>
+      <rect x="14" y="58" width="${172*pc/100}" height="7" rx="3.5" fill="${pc===100?'#3C9A6E':'#C9A152'}"/>
+      <text x="186" y="82" font-size="11" fill="#8B909A" text-anchor="end">${pc}%</text></g>`;
+  });
+  const totalPc=prog(p.tasks);
+  area.innerHTML=`<div id="bp-wrap"><svg id="bp-svg" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
+    ${links}
+    <g transform="translate(${cx-150},${cy-62})">
+      <rect width="300" height="124" rx="16" fill="#1B2330"/>
+      <rect x="0" y="0" width="300" height="4" rx="2" fill="#C9A152"/>
+      <text x="150" y="34" font-size="15" font-weight="700" fill="#F2EBDD" text-anchor="middle" font-family="'Noto Serif TC',serif">${esc(p.name.length>16?p.name.slice(0,16)+'…':p.name)}</text>
+      ${wrapText(p.goal||'',150,56,24,12,'#C9CFD8')}
+      <text x="150" y="112" font-size="12" fill="#C9A152" text-anchor="middle">整體進度 ${totalPc}%（${p.tasks.filter(t=>t.status==='done').length}/${p.tasks.length} 任務）</text>
+    </g>
+    ${nodes}
+  </svg>
+  <div class="bp-note">藍圖＝目的＋里程碑全貌；點「專案設定」可調整目標與里程碑，紅框表示該階段有逾期任務。</div></div>`;
+}
+function wrapText(s,x,y,maxChars,fs,color){
+  const lines=[];for(let i=0;i<s.length&&lines.length<2;i+=maxChars)lines.push(s.slice(i,i+maxChars));
+  if(s.length>maxChars*2)lines[1]=lines[1].slice(0,maxChars-1)+'…';
+  return lines.map((l,i)=>`<text x="${x}" y="${y+i*17}" font-size="${fs}" fill="${color}" text-anchor="middle">${esc(l)}</text>`).join('');
+}
+
+/* ---------- Knowledge base ---------- */
+function renderKB(){
+  const area=document.getElementById('viewArea');
+  const kw=(window._kbKw||'').toLowerCase();
+  const list=arc().filter(p=>!kw||(p.name+p.goal+(p.lessons||'')).toLowerCase().includes(kw));
+  area.innerHTML=`<div style="max-width:860px;margin:0 auto">
+    <h2 style="font-family:'Noto Serif TC',serif;font-size:20px;margin-bottom:4px">知識庫</h2>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:14px">已結案專案的完整紀錄與經驗萃取，新專案可直接複製為範本。</p>
+    <div class="kb-head"><input placeholder="搜尋專案名稱、目標或經驗關鍵字…" value="${esc(window._kbKw||'')}" oninput="window._kbKw=this.value;renderKB()"></div>
+    ${list.map(p=>{
+      const days=p.archivedAt?dayDiff(p.createdAt,p.archivedAt):'—';
+      return `<div class="kb-card"><h3>${esc(p.name)}</h3>
+      <div class="kb-meta"><span>🎯 ${esc(p.goal)}</span></div>
+      <div class="kb-meta"><span>期間 ${fmt(p.createdAt)} – ${fmt(p.archivedAt)}（${days} 天）</span><span>任務 ${p.tasks.length} 項・完成率 ${prog(p.tasks)}%</span><span>成員 ${p.members.join('、')}</span></div>
+      <div class="kb-lessons"><b>經驗萃取</b><br>${esc(p.lessons||'（未記錄）').replace(/\n/g,'<br>')}</div>
+      <div class="kb-actions">
+        <button class="btn btn-gold" onclick="cloneProject('${p.id}')">複製為新專案範本</button>
+        <button class="btn btn-ghost" onclick="restoreProject('${p.id}')">還原為進行中</button>
+      </div></div>`}).join('')||'<div class="empty">尚無已結案專案</div>'}
+  </div>`;
+}
+function cloneProject(id){
+  const src=S.projects.find(p=>p.id===id);
+  const idMap={};const ms=src.milestones.map(m=>{const nid=uid();idMap[m.id]=nid;return{id:nid,name:m.name,due:''}});
+  const np={id:uid(),name:src.name+'（複製）',goal:src.goal,kpi:src.kpi,status:'active',createdAt:today(),members:[...src.members],milestones:ms,
+    tasks:src.tasks.map(t=>({id:uid(),title:t.title,msId:idMap[t.msId]||'',assignee:t.assignee,start:'',due:'',pri:t.pri,status:'todo',desc:t.desc,subs:t.subs.map(s=>({id:uid(),t:s.t,done:false})),cmts:[]}))};
+  S.projects.unshift(np);save();curId=np.id;kbMode=false;curView='blueprint';renderAll();toast('已複製為新專案，請設定日期');
+}
+function restoreProject(id){const p=S.projects.find(x=>x.id===id);p.status='active';save();curId=p.id;kbMode=false;renderAll();toast('已還原為進行中')}
+
+/* ---------- Task modal ---------- */
+let tmpSubs=[],tmpCmts=[];
+function openTaskModal(id,msId,status){
+  const p=P();if(!p)return;
+  editTaskId=id||null;
+  const t=id?p.tasks.find(x=>x.id===id):null;
+  document.getElementById('taskMTitle').textContent=t?'編輯任務':'新增任務';
+  document.getElementById('tDel').style.display=t?'':'none';
+  document.getElementById('tMs').innerHTML='<option value="">未分類</option>'+p.milestones.map(m=>`<option value="${m.id}">${esc(m.name)}</option>`).join('');
+  document.getElementById('tAssignee').innerHTML='<option value="">未指派</option>'+p.members.map(m=>`<option>${esc(m)}</option>`).join('');
+  document.getElementById('cmtAuthor').innerHTML=p.members.map(m=>`<option>${esc(m)}</option>`).join('');
+  document.getElementById('tTitle').value=t?t.title:'';
+  document.getElementById('tMs').value=t?t.msId:(msId||'');
+  document.getElementById('tAssignee').value=t?t.assignee:'';
+  document.getElementById('tStart').value=t?t.start:'';
+  document.getElementById('tDue').value=t?t.due:'';
+  document.getElementById('tPri').value=t?t.pri:'中';
+  document.getElementById('tStatus').value=t?t.status:(status||'todo');
+  document.getElementById('tDesc').value=t?t.desc:'';
+  tmpSubs=t?JSON.parse(JSON.stringify(t.subs)):[];
+  tmpCmts=t?JSON.parse(JSON.stringify(t.cmts)):[];
+  renderSubs();renderCmts();
+  document.getElementById('taskOv').classList.add('show');
+  document.getElementById('tTitle').focus();
+}
+function renderSubs(){
+  document.getElementById('subList').innerHTML=tmpSubs.map((s,i)=>`<div class="sub-item">
+    <input type="checkbox" ${s.done?'checked':''} onchange="tmpSubs[${i}].done=this.checked">
+    <span style="${s.done?'color:var(--muted);text-decoration:line-through':''}">${esc(s.t)}</span>
+    <button class="del" onclick="tmpSubs.splice(${i},1);renderSubs()">✕</button></div>`).join('');
+}
+function addSub(){const v=document.getElementById('subInput').value.trim();if(!v)return;tmpSubs.push({id:uid(),t:v,done:false});document.getElementById('subInput').value='';renderSubs()}
+function renderCmts(){
+  document.getElementById('cmtList').innerHTML=tmpCmts.map(c=>`<div class="cmt"><b>${esc(c.a)}</b><span>${esc(c.time)}</span><br>${esc(c.t)}</div>`).join('');
+}
+function addCmt(){
+  const v=document.getElementById('cmtInput').value.trim();if(!v)return;
+  const d=new Date();
+  tmpCmts.push({a:document.getElementById('cmtAuthor').value,t:v,time:`${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`});
+  document.getElementById('cmtInput').value='';renderCmts();
+}
+function saveTask(){
+  const title=document.getElementById('tTitle').value.trim();
+  if(!title){toast('請輸入任務名稱');return}
+  const p=P();
+  const data={title,msId:document.getElementById('tMs').value,assignee:document.getElementById('tAssignee').value,
+    start:document.getElementById('tStart').value,due:document.getElementById('tDue').value,
+    pri:document.getElementById('tPri').value,status:document.getElementById('tStatus').value,
+    desc:document.getElementById('tDesc').value,subs:tmpSubs,cmts:tmpCmts};
+  if(editTaskId){Object.assign(p.tasks.find(x=>x.id===editTaskId),data)}
+  else p.tasks.push({id:uid(),...data});
+  save();closeOv('taskOv');renderAll();
+}
+function delTask(){const p=P();p.tasks=p.tasks.filter(x=>x.id!==editTaskId);save();closeOv('taskOv');renderAll()}
+
+/* ---------- Project modal ---------- */
+let editProjId=null,tmpMs=[];
+function openProjModal(id){
+  editProjId=id||null;
+  const p=id?S.projects.find(x=>x.id===id):null;
+  document.getElementById('projMTitle').textContent=p?'專案設定':'新增專案';
+  document.getElementById('pDelBtn').style.display=p?'':'none';
+  document.getElementById('pNameIn').value=p?p.name:'';
+  document.getElementById('pGoalIn').value=p?p.goal:'';
+  document.getElementById('pKpiIn').value=p?p.kpi:'';
+  document.getElementById('pMemIn').value=p?p.members.join('、'):'';
+  tmpMs=p?JSON.parse(JSON.stringify(p.milestones)):[{id:uid(),name:'',due:''}];
+  renderMsEdit();
+  document.getElementById('projOv').classList.add('show');
+}
+function renderMsEdit(){
+  document.getElementById('msEdit').innerHTML=tmpMs.map((m,i)=>`<div class="ms-edit-row">
+    <input placeholder="里程碑名稱" value="${esc(m.name)}" oninput="tmpMs[${i}].name=this.value">
+    <input type="date" value="${m.due}" onchange="tmpMs[${i}].due=this.value">
+    <button class="del" style="color:var(--muted)" onclick="tmpMs.splice(${i},1);renderMsEdit()">✕</button></div>`).join('');
+}
+function addMsRow(){tmpMs.push({id:uid(),name:'',due:''});renderMsEdit()}
+function saveProject(){
+  const name=document.getElementById('pNameIn').value.trim();
+  if(!name){toast('請輸入專案名稱');return}
+  const members=document.getElementById('pMemIn').value.split(/[、,，\s]+/).filter(Boolean);
+  const ms=tmpMs.filter(m=>m.name.trim());
+  if(editProjId){
+    const p=S.projects.find(x=>x.id===editProjId);
+    Object.assign(p,{name,goal:document.getElementById('pGoalIn').value,kpi:document.getElementById('pKpiIn').value,members,milestones:ms});
+  }else{
+    const np={id:uid(),name,goal:document.getElementById('pGoalIn').value,kpi:document.getElementById('pKpiIn').value,status:'active',createdAt:today(),members,milestones:ms,tasks:[]};
+    S.projects.unshift(np);curId=np.id;kbMode=false;
+  }
+  save();closeOv('projOv');renderAll();
+}
+function delProject(){
+  if(!confirm('確定刪除整個專案？此動作無法復原。'))return;
+  S.projects=S.projects.filter(x=>x.id!==editProjId);
+  curId=(act()[0]||{}).id||null;save();closeOv('projOv');renderAll();
+}
+
+/* ---------- Archive ---------- */
+function archivePrompt(){document.getElementById('lessonsIn').value=P().lessons||'';document.getElementById('arcOv').classList.add('show')}
+function confirmArchive(){
+  const p=P();p.lessons=document.getElementById('lessonsIn').value;p.status='archived';p.archivedAt=today();
+  save();closeOv('arcOv');
+  curId=(act()[0]||{}).id||null;
+  if(!curId)kbMode=true;
+  renderAll();toast('已結案歸檔至知識庫');
+}
+
+/* ---------- Export / Import ---------- */
+function exportData(){
+  const blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download=`palais_pm_backup_${today()}.json`;a.click();toast('已匯出備份檔');
+}
+function importData(inp){
+  const f=inp.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.projects)throw 0;S=d;save();curId=(act()[0]||{}).id||null;renderAll();toast('匯入完成')}catch(e){toast('檔案格式錯誤')}};
+  r.readAsText(f);inp.value='';
+}
+
+/* close overlays on backdrop click */
+document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('show')}));
+
+renderAll();
+</script>
+</body>
+</html>
